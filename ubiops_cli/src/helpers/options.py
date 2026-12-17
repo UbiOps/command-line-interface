@@ -35,6 +35,20 @@ QUIET = click.option(
 OVERWRITE = click.option(
     "--overwrite", required=False, default=False, is_flag=True, help="Whether you want to overwrite if exists"
 )
+SET_DEFAULT = click.option(
+    "--set_default",
+    required=False,
+    default=False,
+    is_flag=True,
+    help="Set the deployed version as the default version of the deployment, after waiting for the version to be ready",
+)
+SCALE_DOWN = click.option(
+    "--scale_down",
+    required=False,
+    default=False,
+    is_flag=True,
+    help="Set the minimum number of instances to 0 for all other versions of the deployment, such that they scale down",
+)
 OFFSET = click.option(
     "--offset",
     required=False,
@@ -138,8 +152,8 @@ PASSWORD_PROMPT = click.option(
     required=False,
     metavar="<password/token>",
     type=click.STRING,
-    help="Password to sign in with. User will be prompted if not specified. If <token> option is given, use a service "
-    'token formatted like `"Token 1abc2def3ghi4jkl5mno6pqr7stu8vwx9yz"`.',
+    help="Password to sign in with. User will be prompted if not specified. If <token> option is given, enter a "
+    "service token.",
 )
 
 # Projects & Organizations

@@ -21,7 +21,7 @@ If you want to use a service token, use the `<token>` flag option.
 
 - `-e`/`--email`<br/>E-mail to sign in with. User will be prompted if not specified and <token> option is not given
 
-- `-p`/`--password`<br/>Password to sign in with. User will be prompted if not specified. If <token> option is given, use a service token formatted like `"Token 1abc2def3ghi4jkl5mno6pqr7stu8vwx9yz"`.
+- `-p`/`--password`<br/>Password to sign in with. User will be prompted if not specified. If <token> option is given, enter a service token.
 
 
 <br/>
