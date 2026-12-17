@@ -345,6 +345,13 @@ Those parameters can also be provided as command options. If both a `<yaml_file>
 the options defined by `<yaml_file>` will be overwritten by the specified command options. The deployment name can
 either be passed as command argument or specified inside the yaml file using `<deployment_name>`.
 
+Use the `<set_default>` option to make the deployed version the default version of the deployment. In that case,
+the command waits until the environment and the revision have been built successfully, and only then sets the
+version as default version. Without `<set_default>`, the command doesn't wait for the version to be ready.
+
+Use the `<scale_down>` option to set the minimum number of instances of all other versions of the deployment to 0,
+such that they will scale down.
+
 **Arguments:**
 
 - `deployment_name`
@@ -406,6 +413,10 @@ either be passed as command argument or specified inside the yaml file using `<d
 - `-desc`/`--version_description`<br/>The version description
 
 - `--overwrite`<br/>Whether you want to overwrite if exists
+
+- `--set_default`<br/>Set the deployed version as the default version of the deployment, after waiting for the version to be ready
+
+- `--scale_down`<br/>Set the minimum number of instances to 0 for all other versions of the deployment, such that they scale down
 
 - `-y`/`--assume_yes`<br/>Assume yes instead of asking for confirmation
 

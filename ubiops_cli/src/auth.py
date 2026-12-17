@@ -46,11 +46,9 @@ def signin(method, host, email, password):
     elif method == "token":
         if not password:
             password = click.prompt(text="API Token", hide_input=True)
+        password = password.strip()
         if not password.startswith("Token "):
-            click.echo(
-                message=f"{click.style('Warning:', fg='yellow')} Token should be formatted like "
-                '`"Token 1abc2def3ghi4jkl5mno6pqr7stu8vwx9yz"`'
-            )
+            password = f"Token {password}"
 
         try:
             raise_for_status(host=host, token=password)

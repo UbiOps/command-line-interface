@@ -30,7 +30,7 @@ An example notebook can be found <a target="_blank" href="https://github.com/Ubi
 
 ## Requirements
 
-Python 3.8+
+Python 3.11+
 
 
 ## Installation & Usage

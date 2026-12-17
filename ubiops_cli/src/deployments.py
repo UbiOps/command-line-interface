@@ -459,6 +459,8 @@ def deployments_download(deployment_name, version_name, output_path, quiet):
 @options.VERSION_LABELS
 @options.VERSION_DESCRIPTION
 @options.OVERWRITE
+@options.SET_DEFAULT
+@options.SCALE_DOWN
 @options.ASSUME_YES
 @options.PROGRESS_BAR
 @options.QUIET
@@ -469,6 +471,8 @@ def deployments_deploy(
     output_path,
     yaml_file,
     overwrite,
+    set_default,
+    scale_down,
     assume_yes,
     progress_bar,
     quiet,
@@ -521,6 +525,13 @@ def deployments_deploy(
     Those parameters can also be provided as command options. If both a `<yaml_file>` is set and options are given,
     the options defined by `<yaml_file>` will be overwritten by the specified command options. The deployment name can
     either be passed as command argument or specified inside the yaml file using `<deployment_name>`.
+
+    Use the `<set_default>` option to make the deployed version the default version of the deployment. In that case,
+    the command waits until the environment and the revision have been built successfully, and only then sets the
+    version as default version. Without `<set_default>`, the command doesn't wait for the version to be ready.
+
+    Use the `<scale_down>` option to set the minimum number of instances of all other versions of the deployment to 0,
+    such that they will scale down.
     """
 
     if not output_path:
@@ -633,14 +644,49 @@ def deployments_deploy(
                 click.echo(f"Waiting for changes to take effect... This takes {UPDATE_TIME} seconds.")
             sleep(UPDATE_TIME)
 
+        revision_id = None
         if deployment.supports_request_format:
-            client.revisions_file_upload(
+            revision_id = client.revisions_file_upload(
                 project_name=project_name,
                 deployment_name=deployment_name,
                 version=version_name,
                 file=archive_path,
                 _progress_bar=False if not archive_path else progress_bar,
+            ).revision
+
+        if set_default:
+            api.utils.wait_for.wait_for_deployment_version(
+                client=client.api_client,
+                project_name=project_name,
+                deployment_name=deployment_name,
+                version=version_name,
+                revision_id=revision_id,
+                quiet=quiet,
             )
+            client.deployments_update(
+                project_name=project_name,
+                deployment_name=deployment_name,
+                data=api.DeploymentUpdate(default_version=version_name),
+            )
+            if not quiet:
+                click.echo(f"Version <{version_name}> is set as default version")
+
+        if scale_down:
+            scaled_down_versions = []
+            for other_version in client.deployment_versions_list(
+                project_name=project_name, deployment_name=deployment_name
+            ):
+                if other_version.version != version_name and other_version.minimum_instances:
+                    client.deployment_versions_update(
+                        project_name=project_name,
+                        deployment_name=deployment_name,
+                        version=other_version.version,
+                        data=api.DeploymentVersionUpdate(minimum_instances=0),
+                    )
+                    scaled_down_versions.append(other_version.version)
+            if not quiet and scaled_down_versions:
+                click.echo(f"Scaled down version(s): {', '.join(scaled_down_versions)}")
+
         client.api_client.close()
     except Exception as e:
         if archive_path and os.path.isfile(archive_path) and not store_archive:
